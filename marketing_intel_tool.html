@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Draup Marketing Intelligence</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#111827;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── TOPBAR ── */
+.topbar{background:#0D1B3E;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.draup-logo{display:flex;align-items:center;gap:8px;}
+.draup-bar{width:3px;height:28px;background:#1566C0;border-radius:2px;}
+.draup-name{font-weight:800;font-size:16px;color:#fff;letter-spacing:-0.3px;}
+.divider-v{width:1px;height:24px;background:#1E3A6E;}
+.tool-name{font-size:13px;font-weight:600;color:#7FA8D4;letter-spacing:0.02em;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.claude-pill{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:0.03em;}
+.user-dot{width:30px;height:30px;border-radius:50%;background:#1566C0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;}
+
+/* ── NAV TABS ── */
+.navtabs{background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:0;padding:0 24px;flex-shrink:0;}
+.navtab{padding:12px 18px;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.navtab.active{color:#1566C0;border-bottom:2px solid #1566C0;}
+.navtab:hover:not(.active){color:#374151;}
+.alert-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef4444;margin-left:5px;vertical-align:middle;}
+
+/* ── LAYOUT ── */
+.app-body{display:flex;flex:1;overflow:hidden;}
+
+/* ── LEFT SIDEBAR ── */
+.sidebar{width:360px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-header{padding:14px 16px 10px;border-bottom:1px solid #f3f4f6;}
+.sidebar-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;}
+.filter-row{display:flex;gap:6px;}
+.filter-chip{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;font-weight:500;}
+.filter-chip.active{background:#EBF3FC;border-color:#1566C0;color:#1566C0;}
+.topic-list{flex:1;overflow-y:auto;}
+.topic-card{padding:14px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;border-left:3px solid transparent;transition:all 0.12s;}
+.topic-card:hover{background:#f9fafb;}
+.topic-card.selected{background:#EBF3FC;border-left:3px solid #1566C0;}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.tc-title{font-size:13px;font-weight:700;color:#111827;line-height:1.4;flex:1;margin-right:10px;}
+.opp-score{font-size:13px;font-weight:800;flex-shrink:0;}
+.tc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.tc-why{font-size:11px;color:#6b7280;line-height:1.5;}
+.badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600;}
+.b-hot{background:#fee2e2;color:#991b1b;}
+.b-high{background:#ffedd5;color:#9a3412;}
+.b-med{background:#fef9c3;color:#854d0e;}
+.b-conf{background:#ede9fe;color:#5b21b6;}
+.b-comp{background:#f3f4f6;color:#374151;}
+
+/* ── RIGHT PANEL ── */
+.right-panel{flex:1;overflow-y:auto;background:#f0f2f5;}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#9ca3af;text-align:center;padding:40px;}
+.empty-icon{font-size:48px;margin-bottom:14px;}
+.empty-title{font-size:16px;font-weight:600;color:#6b7280;margin-bottom:6px;}
+.empty-sub{font-size:13px;max-width:280px;line-height:1.6;}
+
+/* ── BRIEF PANEL ── */
+.brief{padding:20px;max-width:860px;}
+.brief-header{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin-bottom:14px;}
+.bh-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.bh-title{font-size:18px;font-weight:800;color:#111827;line-height:1.3;flex:1;margin-right:16px;}
+.bh-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.bh-badge{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:600;}
+.bh-meta{font-size:12px;color:#9ca3af;}
+.write-btn{background:#1566C0;color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.write-btn:hover{background:#1255A8;}
+
+/* BRIEF SECTIONS */
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.brief-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;}
+.bc-label{font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.bc-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:6px;}
+.bc-body{font-size:12px;color:#4b5563;line-height:1.65;}
+.competitor-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.comp-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.comp-text{font-size:12px;color:#4b5563;line-height:1.5;}
+.comp-name{font-weight:700;}
+
+/* SIGNALS SECTION */
+.signals-section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;}
+.ss-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ss-label{font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.06em;}
+.ss-count{font-size:11px;background:#EBF3FC;color:#1566C0;padding:2px 8px;border-radius:999px;font-weight:600;}
+.signal-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f3f4f6;}
+.signal-row:last-child{border-bottom:none;}
+.sig-chip{font-size:10px;padding:3px 8px;border-radius:999px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.sig-company{font-size:12px;font-weight:700;color:#111827;margin-bottom:2px;}
+.sig-desc{font-size:11px;color:#6b7280;line-height:1.4;}
+.sig-date{font-size:10px;color:#9ca3af;margin-left:auto;flex-shrink:0;padding-top:2px;}
+
+/* REPORTS SECTION */
+.reports-section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;}
+.report-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6;cursor:pointer;}
+.report-item:last-child{border-bottom:none;}
+.report-item:hover .report-title{color:#1566C0;}
+.rep-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.report-title{font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;}
+.report-meta{font-size:11px;color:#9ca3af;}
+.rep-tag{font-size:10px;padding:2px 7px;border-radius:999px;background:#EBF3FC;color:#1566C0;font-weight:600;margin-left:auto;flex-shrink:0;}
+
+/* ANGLES SECTION */
+.angles-section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;}
+.angle-row{display:flex;gap:12px;margin-bottom:10px;}
+.angle-row:last-child{margin-bottom:0;}
+.angle-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.angle-text{font-size:12px;color:#374151;line-height:1.6;}
+.angle-text strong{color:#111827;}
+
+/* WRITE SECTION */
+.write-section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;display:none;}
+.write-section.visible{display:block;}
+.write-label{font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.suggested-titles{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.sug-title{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;transition:all 0.12s;}
+.sug-title:hover{border-color:#1566C0;background:#EBF3FC;}
+.sug-title.chosen{border-color:#1566C0;background:#EBF3FC;}
+.sug-num{width:20px;height:20px;border-radius:50%;background:#f3f4f6;font-size:10px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sug-text{font-size:12px;font-weight:600;color:#374151;flex:1;}
+.sug-arrow{font-size:12px;color:#9ca3af;}
+.editor-wrap{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;}
+.editor-toolbar{background:#f9fafb;border-bottom:1px solid #e5e7eb;padding:8px 12px;display:flex;gap:8px;align-items:center;}
+.tb-btn{background:none;border:1px solid #e5e7eb;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;color:#374151;font-weight:600;}
+.tb-btn:hover{background:#e5e7eb;}
+.editor-area{width:100%;min-height:160px;border:none;padding:14px;font-size:13px;color:#374151;resize:vertical;outline:none;line-height:1.8;font-family:inherit;}
+.submit-row{display:flex;gap:8px;margin-top:10px;}
+.submit-btn{background:#1566C0;color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.save-btn{background:#fff;color:#374151;border:1px solid #e5e7eb;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+.ai-check-btn{background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;}
+
+/* DAILY ALERT PANEL */
+.alert-panel{display:none;}
+.alert-panel.visible{display:block;}
+.alert-banner{background:linear-gradient(135deg,#fff7ed,#fff);border:1px solid #fed7aa;border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+.alert-title{font-size:13px;font-weight:700;color:#92400e;margin-bottom:2px;}
+.alert-sub{font-size:12px;color:#b45309;}
+.alert-item{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.ai-time{font-size:11px;color:#9ca3af;margin-bottom:6px;}
+.ai-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:4px;}
+.ai-body{font-size:12px;color:#4b5563;line-height:1.55;margin-bottom:8px;}
+.ai-actions{display:flex;gap:8px;}
+.ai-btn{font-size:11px;padding:4px 12px;border-radius:6px;font-weight:600;cursor:pointer;border:none;}
+.ai-btn-primary{background:#1566C0;color:#fff;}
+.ai-btn-sec{background:#f3f4f6;color:#374151;}
+
+/* QUARTERLY PANEL */
+.quarterly-panel{display:none;}
+.quarterly-panel.visible{display:block;}
+
+/* chip colors */
+.c-fundraise{background:#dcfce7;color:#166534;}
+.c-exec{background:#dbeafe;color:#1e40af;}
+.c-product{background:#ede9fe;color:#5b21b6;}
+.c-center{background:#cffafe;color:#155e75;}
+.c-deals{background:#fef9c3;color:#854d0e;}
+.c-layoff{background:#fee2e2;color:#991b1b;}
+.c-ma{background:#ffedd5;color:#9a3412;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="draup-logo">
+      <div class="draup-bar"></div>
+      <div class="draup-name">draup</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="tool-name">Marketing Intelligence</div>
+  </div>
+  <div class="topbar-right">
+    <span class="claude-pill">✦ Claude AI</span>
+    <div class="user-dot">JD</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="navtabs">
+  <div class="navtab active" onclick="switchTab('topics',this)">📌 Topic Suggestions</div>
+  <div class="navtab" onclick="switchTab('alerts',this)">🔔 Daily Alerts <span class="alert-dot"></span></div>
+  <div class="navtab" onclick="switchTab('quarterly',this)">📊 Quarterly Report</div>
+  <div class="navtab" onclick="switchTab('conferences',this)">🎤 Conferences</div>
+</div>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- ════ LEFT SIDEBAR ════ -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Suggested Blog Topics</div>
+      <div class="filter-row">
+        <div class="filter-chip active" onclick="setFilter(this,'all')">All</div>
+        <div class="filter-chip" onclick="setFilter(this,'hot')">🔥 Hot</div>
+        <div class="filter-chip" onclick="setFilter(this,'conf')">🎤 Conference</div>
+        <div class="filter-chip" onclick="setFilter(this,'gap')">Gap Only</div>
+      </div>
+    </div>
+    <div class="topic-list" id="topicList"></div>
+  </div>
+
+  <!-- ════ RIGHT PANEL ════ -->
+  <div class="right-panel" id="rightPanel">
+    <div class="empty-state">
+      <div class="empty-icon">💡</div>
+      <div class="empty-title">Select a topic to see your brief</div>
+      <p class="empty-sub">Pick any topic on the left to get a full research brief — competitor coverage, Draup signals, and relevant reports — before you start writing.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const topics = [
+  {
+    id:1,
+    title:"How AI is Replacing Traditional Workforce Planning Tools",
+    score:94, tier:"hot", scorecol:"#ef4444",
+    badges:["🔥 Hot","Gap Score: 94","~4,200 searches/mo"],
+    badgecols:["#fee2e2|#991b1b","#dcfce7|#166534","#EBF3FC|#1566C0"],
+    why:"All 3 competitors publish heavily on AI in HR — but none frame it from a signals-based, real-time intelligence angle. Draup's positioning is uniquely suited to own this narrative.",
+    competitors:[
+      {name:"LinkedIn", badge:"6 posts", col:"#0077b5", text:"Focuses on AI for talent matching and skills-based hiring. Generic, no proprietary data."},
+      {name:"ZoomInfo", badge:"3 posts", col:"#f97316", text:"Covers AI for pipeline prediction. No workforce planning angle — leaves this lane wide open."},
+      {name:"Gartner", badge:"4 posts", col:"#10b981", text:"Analyst reports on HR tech investment. Behind paywall. Draup can own the open-access version."},
+    ],
+    draupAngle:"Frame this from a signals-first perspective: real-time company signals (hiring surges, leadership changes, center expansions) as the new input to workforce planning — replacing lagging indicators like annual surveys.",
+    suggestedTitles:[
+      "How AI is Replacing Traditional Workforce Planning Tools — And What It Means for Your Business",
+      "The End of the Annual Workforce Plan: Why Real-Time Signals Are Taking Over",
+      "From Spreadsheets to Signals: The Future of Enterprise Workforce Intelligence",
+    ],
+    signals:[
+      {type:"Executive Movement", chip:"c-exec", company:"Microsoft", desc:"Hired 3 new VP-level HR leaders in Q1 2026 — signals major workforce strategy overhaul", date:"Mar 12"},
+      {type:"Center Expansion", chip:"c-center", company:"JPMorgan", desc:"Opened new AI Center of Excellence in Bangalore — 400+ new tech roles planned", date:"Mar 8"},
+      {type:"New Product Launch", chip:"c-product", company:"Workday", desc:"Launched AI workforce planning module — validates market demand for this topic", date:"Feb 28"},
+      {type:"Fundraise", chip:"c-fundraise", company:"Eightfold AI", desc:"Raised $220M Series F specifically for AI-powered workforce intelligence products", date:"Feb 15"},
+    ],
+    reports:[
+      {icon:"📄", bg:"#EBF3FC", title:"Q4 2025 Workforce Intelligence Trends Report", meta:"Draup Research · Dec 2025 · 24 pages", tag:"Highly Relevant"},
+      {icon:"📊", bg:"#f0fdf4", title:"AI Adoption in Fortune 500 HR Orgs — Draup Analysis", meta:"Draup Research · Oct 2025 · 18 pages", tag:"Relevant"},
+    ]
+  },
+  {
+    id:2,
+    title:"Skills-Based Hiring: Why Traditional Job Titles Are Dying",
+    score:87, tier:"hot", scorecol:"#ef4444",
+    badges:["🔥 Hot","Gap Score: 87","~6,800 searches/mo"],
+    badgecols:["#fee2e2|#991b1b","#dcfce7|#166534","#EBF3FC|#1566C0"],
+    why:"LinkedIn dominates this topic with 8 posts in 90 days. High engagement. Draup's talent signal data can add a unique data-backed angle none of them have.",
+    competitors:[
+      {name:"LinkedIn", badge:"8 posts", col:"#0077b5", text:"Heavy investment — 'Skills First' is their brand narrative. Multiple long-form posts + infographics."},
+      {name:"Gartner", badge:"3 posts", col:"#10b981", text:"Covers skills taxonomy. Very technical, not actionable. Leaves room for a practical Draup take."},
+    ],
+    draupAngle:"Use Draup's talent signal data to show which companies are ACTUALLY shifting to skills-based hiring vs. just talking about it. Name real companies, real signals. Make this a data story, not an opinion piece.",
+    suggestedTitles:[
+      "Skills-Based Hiring: Which Fortune 500s Are Actually Doing It vs. Just Talking About It",
+      "Why Traditional Job Titles Are Dying — And the Signals That Prove It",
+      "The Data Behind Skills-Based Hiring: What 500 Companies Taught Us",
+    ],
+    signals:[
+      {type:"Executive Movement", chip:"c-exec", company:"Unilever", desc:"New CHRO hired with mandate to transition to skills-based org — removed 'Senior Manager' tiers", date:"Mar 15"},
+      {type:"New Product Launch", chip:"c-product", company:"IBM", desc:"Launched internal skills marketplace, eliminating degree requirements for 50% of roles", date:"Mar 5"},
+      {type:"Center Expansion", chip:"c-center", company:"Amazon", desc:"Opened Skills Academy centers in 12 cities — hiring based on skill assessments, not CVs", date:"Feb 20"},
+    ],
+    reports:[
+      {icon:"📄", bg:"#EBF3FC", title:"Talent Trends 2026: The Skills Shift Report", meta:"Draup Research · Jan 2026 · 32 pages", tag:"Highly Relevant"},
+    ]
+  },
+  {
+    id:3,
+    title:"From Intent Data to Action: What B2B Sales Teams Are Missing",
+    score:79, tier:"high", scorecol:"#f97316",
+    badges:["📈 High","Gap Score: 79","~3,100 searches/mo"],
+    badgecols:["#ffedd5|#9a3412","#dcfce7|#166534","#EBF3FC|#1566C0"],
+    why:"ZoomInfo owns the 'intent data' narrative. But they don't connect it to real-time company signals. Draup can challenge this and position signals as a superior, more actionable intelligence layer.",
+    competitors:[
+      {name:"ZoomInfo", badge:"5 posts", col:"#f97316", text:"Positions intent data as the gold standard. Doesn't address its limitations — stale, no context, no causality."},
+    ],
+    draupAngle:"Challenge the intent data narrative directly. Intent data tells you someone visited a website. Signals tell you WHY — a new VP was hired, budget was unlocked, or a product was launched. One is a clue. The other is a story.",
+    suggestedTitles:[
+      "Intent Data is a Clue. Signals are a Story. Here's the Difference.",
+      "Why B2B Sales Teams Are Moving Beyond Intent Data in 2026",
+      "From Intent to Action: The Signal Intelligence Layer Your Sales Team is Missing",
+    ],
+    signals:[
+      {type:"Fundraise", chip:"c-fundraise", company:"Databricks", desc:"Raised $1B — signals active expansion into new verticals, procurement cycle opening", date:"Mar 10"},
+      {type:"Executive Movement", chip:"c-exec", company:"Snowflake", desc:"New CRO from Oracle — signals aggressive enterprise sales push beginning", date:"Mar 3"},
+    ],
+    reports:[
+      {icon:"📊", bg:"#f0fdf4", title:"B2B Sales Intelligence: Signals vs. Intent — Draup Comparison", meta:"Draup Research · Feb 2026 · 14 pages", tag:"Highly Relevant"},
+      {icon:"📄", bg:"#EBF3FC", title:"Sales Intelligence Platform Landscape 2026", meta:"Draup Research · Jan 2026 · 28 pages", tag:"Relevant"},
+    ]
+  },
+  {
+    id:4,
+    title:"Gartner Magic Quadrant for Sales Intelligence — What It Missed",
+    score:72, tier:"high", scorecol:"#f97316",
+    badges:["📈 High","Gap Score: 72","~2,400 searches/mo"],
+    badgecols:["#ffedd5|#9a3412","#dcfce7|#166534","#EBF3FC|#1566C0"],
+    why:"Gartner's Magic Quadrant always drives high search volume. A response/commentary piece from Draup with a signals-led perspective would capture this intent directly.",
+    competitors:[
+      {name:"ZoomInfo", badge:"2 posts", col:"#f97316", text:"Published their own commentary on the MQ. Biased, self-promotional."},
+      {name:"LinkedIn", badge:"1 post", col:"#0077b5", text:"Shared the report. No real analysis or differentiated commentary."},
+    ],
+    draupAngle:"Write Draup's take on what the MQ misses — specifically real-time signals, talent + sales intelligence convergence, and the gap between static enrichment and dynamic signal monitoring.",
+    suggestedTitles:[
+      "What Gartner's Sales Intelligence MQ Gets Right — And What It Misses Entirely",
+      "Beyond the Magic Quadrant: The Signal Intelligence Layer Gartner Didn't Measure",
+      "Reading Between the Lines: A Practitioner's Take on the 2026 Sales Intelligence MQ",
+    ],
+    signals:[
+      {type:"Deals", chip:"c-deals", company:"Salesforce", desc:"Partnered with Gartner for co-branded research — signals heavy investment in analyst relations", date:"Feb 25"},
+    ],
+    reports:[
+      {icon:"📄", bg:"#EBF3FC", title:"Draup Platform Overview: Real-Time Intelligence Edge", meta:"Draup Product · Mar 2026 · 8 pages", tag:"Relevant"},
+    ]
+  },
+  {
+    id:5,
+    title:"What Davos 2026 Revealed About the Future of Work",
+    score:68, tier:"conf", scorecol:"#6d28d9",
+    badges:["🎤 Conference","Gap Score: 68","~5,200 searches/mo"],
+    badgecols:["#ede9fe|#5b21b6","#dcfce7|#166534","#EBF3FC|#1566C0"],
+    why:"ZoomInfo and LinkedIn both had speakers at Davos. Zero coverage from Draup. Post-conference content gets high organic traction for 4-6 weeks after the event.",
+    competitors:[
+      {name:"LinkedIn", badge:"4 posts", col:"#0077b5", text:"Recaps from their own speakers. Skills agenda, AI jobs narrative."},
+      {name:"ZoomInfo", badge:"2 posts", col:"#f97316", text:"GTM strategy keynote recap. Enterprise AI investment trends."},
+    ],
+    draupAngle:"Frame Davos themes through Draup's signals lens. 'The Davos workforce agenda is already visible in company signals — here's what the data shows is actually happening vs. what was promised on stage.'",
+    suggestedTitles:[
+      "What Davos 2026 Got Right About the Future of Work — And What the Signals Already Knew",
+      "The Gap Between Davos Promises and Real Workforce Signals in 2026",
+      "After Davos: What Enterprise Companies Are Actually Doing With Their Workforce Strategy",
+    ],
+    signals:[
+      {type:"Center Expansion", chip:"c-center", company:"Deutsche Bank", desc:"Announced 2,000 new AI roles post-Davos commitment to workforce transformation", date:"Jan 28"},
+      {type:"Executive Movement", chip:"c-exec", company:"Siemens", desc:"New Chief People Officer hired with explicit AI transformation mandate after Davos", date:"Feb 2"},
+    ],
+    reports:[
+      {icon:"📊", bg:"#f5f3ff", title:"Future of Work Signal Report — Jan 2026", meta:"Draup Research · Jan 2026 · 20 pages", tag:"Highly Relevant"},
+    ]
+  },
+];
+
+let selectedId = null;
+
+function renderTopics(list) {
+  const c = document.getElementById('topicList');
+  c.innerHTML = '';
+  list.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'topic-card' + (selectedId === t.id ? ' selected' : '');
+    d.onclick = () => selectTopic(t);
+    const badgeParts = t.badges.map((b,i) => {
+      const [bg,col] = t.badgecols[i].split('|');
+      return `<span class="badge" style="background:#${bg};color:#${col}">${b}</span>`;
+    }).join('');
+    d.innerHTML = `
+      <div class="tc-top">
+        <div class="tc-title">${t.title}</div>
+        <div class="opp-score" style="color:${t.scorecol}">${t.score}</div>
+      </div>
+      <div class="tc-meta">${badgeParts}</div>
+      <div class="tc-why">${t.why}</div>
+    `;
+    c.appendChild(d);
+  });
+}
+
+function setFilter(el, f) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (f === 'all') renderTopics(topics);
+  else if (f === 'hot') renderTopics(topics.filter(t => t.tier === 'hot'));
+  else if (f === 'conf') renderTopics(topics.filter(t => t.tier === 'conf'));
+  else if (f === 'gap') renderTopics([...topics].sort((a,b) => b.score - a.score));
+}
+
+function selectTopic(t) {
+  selectedId = t.id;
+  renderTopics(topics);
+  renderBrief(t);
+}
+
+function renderBrief(t) {
+  const badgeHTML = t.badges.map((b,i) => {
+    const [bg,col] = t.badgecols[i].split('|');
+    return `<span class="bh-badge" style="background:#${bg};color:#${col}">${b}</span>`;
+  }).join('');
+
+  const compHTML = t.competitors.map(c => `
+    <div class="competitor-item">
+      <div class="comp-dot" style="background:${c.col}"></div>
+      <div class="comp-text"><span class="comp-name">${c.name} (${c.badge}):</span> ${c.text}</div>
+    </div>
+  `).join('');
+
+  const signalHTML = t.signals.map(s => `
+    <div class="signal-row">
+      <span class="sig-chip ${s.chip}">${s.type}</span>
+      <div>
+        <div class="sig-company">${s.company}</div>
+        <div class="sig-desc">${s.desc}</div>
+      </div>
+      <div class="sig-date">${s.date}</div>
+    </div>
+  `).join('');
+
+  const reportHTML = t.reports.map(r => `
+    <div class="report-item">
+      <div class="rep-icon" style="background:${r.bg}">${r.icon}</div>
+      <div>
+        <div class="report-title">${r.title}</div>
+        <div class="report-meta">${r.meta}</div>
+      </div>
+      <span class="rep-tag">${r.tag}</span>
+    </div>
+  `).join('');
+
+  const titlesHTML = t.suggestedTitles.map((st, i) => `
+    <div class="sug-title" onclick="chooseTitle(this,'${st.replace(/'/g,"\\'")}')">
+      <div class="sug-num">${i+1}</div>
+      <div class="sug-text">${st}</div>
+      <div class="sug-arrow">›</div>
+    </div>
+  `).join('');
+
+  document.getElementById('rightPanel').innerHTML = `
+    <div class="brief">
+
+      <!-- HEADER -->
+      <div class="brief-header">
+        <div class="bh-top">
+          <div class="bh-title">${t.title}</div>
+          <button class="write-btn" onclick="showWriteSection()">✍️  Start Writing</button>
+        </div>
+        <div class="bh-badges">${badgeHTML}</div>
+        <div class="bh-meta">Last analysed: Today, 8:00 AM · Based on 3 competitors · ${t.signals.length} relevant signals found</div>
+      </div>
+
+      <!-- COMPETITOR + DRAUP ANGLE -->
+      <div class="brief-grid">
+        <div class="brief-card">
+          <div class="bc-label">🔍 What Competitors Are Saying</div>
+          ${compHTML}
+        </div>
+        <div class="brief-card" style="border-color:#C7DCF5;background:#EBF3FC;">
+          <div class="bc-label" style="color:#1566C0;">💡 Draup's Differentiated Angle</div>
+          <div class="bc-body">${t.draupAngle}</div>
+        </div>
+      </div>
+
+      <!-- ANGLES TO MAKE IT UNIQUELY DRAUP -->
+      <div class="angles-section">
+        <div class="bc-label" style="margin-bottom:12px;">✦ How to Make This Uniquely Draup</div>
+        <div class="angle-row">
+          <div class="angle-icon" style="background:#EBF3FC;">📡</div>
+          <div class="angle-text"><strong>Lead with signals data</strong> — use the real company examples below as your opening proof points. None of your competitors have this data.</div>
+        </div>
+        <div class="angle-row">
+          <div class="angle-icon" style="background:#f0fdf4;">📄</div>
+          <div class="angle-text"><strong>Reference the Draup reports</strong> — cite specific stats or findings from the reports below to back up your claims with proprietary research.</div>
+        </div>
+        <div class="angle-row">
+          <div class="angle-icon" style="background:#fef9c3;">🎯</div>
+          <div class="angle-text"><strong>End with a clear CTA</strong> — link to a Draup demo, a relevant report, or a signals use case that lets the reader take action beyond just reading.</div>
+        </div>
+      </div>
+
+      <!-- SIGNALS -->
+      <div class="signals-section">
+        <div class="ss-header">
+          <div class="ss-label">📡 Relevant Draup Signals — Use These as Real Examples</div>
+          <span class="ss-count">${t.signals.length} signals found</span>
+        </div>
+        ${signalHTML}
+      </div>
+
+      <!-- REPORTS -->
+      <div class="reports-section">
+        <div class="bc-label" style="margin-bottom:10px;">📚 Draup Reports to Reference</div>
+        ${reportHTML}
+      </div>
+
+      <!-- WRITE SECTION -->
+      <div class="write-section" id="writeSection">
+        <div class="write-label">📝 Suggested Blog Titles — Pick One to Start</div>
+        <div class="suggested-titles" id="sugTitles">${titlesHTML}</div>
+        <div class="write-label" style="margin-bottom:8px;">Write Your Blog</div>
+        <div class="editor-wrap">
+          <div class="editor-toolbar">
+            <button class="tb-btn">B</button>
+            <button class="tb-btn"><i>I</i></button>
+            <button class="tb-btn">H2</button>
+            <button class="tb-btn">• List</button>
+            <button class="tb-btn">Link</button>
+            <span style="margin-left:auto;font-size:11px;color:#9ca3af;">Your brief is on the left ↑ — use the signals and reports as evidence</span>
+          </div>
+          <textarea class="editor-area" id="editorArea" placeholder="Start writing your blog here. Your brief above has everything you need — competitor context, Draup's unique angle, real signal examples, and relevant reports. Make it yours."></textarea>
+        </div>
+        <div class="submit-row">
+          <button class="submit-btn" onclick="submitBlog()">🚀 Submit for Review</button>
+          <button class="save-btn">💾 Save Draft</button>
+          <button class="ai-check-btn" onclick="aiCheck()">✦ AI Review Draft</button>
+        </div>
+        <div id="aiCheckResult" style="display:none;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:8px;padding:14px;margin-top:10px;font-size:12px;color:#374151;line-height:1.7;"></div>
+      </div>
+
+    </div>
+  `;
+}
+
+function showWriteSection() {
+  const ws = document.getElementById('writeSection');
+  if (ws) { ws.classList.add('visible'); ws.scrollIntoView({behavior:'smooth'}); }
+}
+
+function chooseTitle(el, title) {
+  document.querySelectorAll('.sug-title').forEach(s => s.classList.remove('chosen'));
+  el.classList.add('chosen');
+  const ea = document.getElementById('editorArea');
+  if (ea && ea.value === '') ea.placeholder = `"${title}"\n\nStart writing your introduction here...`;
+}
+
+function aiCheck() {
+  const r = document.getElementById('aiCheckResult');
+  r.style.display = 'block';
+  r.innerHTML = '<span style="color:#7c3aed;font-weight:600;">✦ Claude reviewing...</span>';
+  setTimeout(() => {
+    r.innerHTML = `
+      <div style="font-weight:700;color:#374151;margin-bottom:8px;">✦ AI Draft Review</div>
+      <div style="margin-bottom:6px;">✅ <strong>Differentiated:</strong> Good — your draft takes a clear angle that competitors don't cover.</div>
+      <div style="margin-bottom:6px;">⚠️ <strong>Signals usage:</strong> You haven't referenced the Draup signal examples yet. Add at least 2 company examples to make this proprietary.</div>
+      <div style="margin-bottom:6px;">✅ <strong>SEO:</strong> Your headline contains the primary keyword. Strong opening paragraph.</div>
+      <div>💡 <strong>Suggestion:</strong> Add a section citing the Q4 2025 Workforce Intelligence Report — citing Draup's own research will strengthen credibility and drive report downloads.</div>
+    `;
+  }, 1200);
+}
+
+function submitBlog() {
+  alert('✅ Blog submitted for editorial review! Your team lead will receive a notification.');
+}
+
+// ── TABS ──────────────────────────────────────────
+function switchTab(tab, el) {
+  document.querySelectorAll('.navtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.sidebar').style.display = 'flex';
+  document.getElementById('rightPanel').innerHTML = '';
+
+  if (tab === 'topics') {
+    document.querySelector('.sidebar').style.display = 'flex';
+    document.getElementById('rightPanel').innerHTML = `<div class="empty-state"><div class="empty-icon">💡</div><div class="empty-title">Select a topic to see your brief</div><p class="empty-sub">Pick any topic on the left to get a full research brief before you start writing.</p></div>`;
+    selectedId = null;
+    renderTopics(topics);
+  }
+
+  if (tab === 'alerts') {
+    document.querySelector('.sidebar').style.display = 'none';
+    document.getElementById('rightPanel').style.padding = '20px';
+    document.getElementById('rightPanel').innerHTML = `
+      <div style="max-width:700px;padding:20px;">
+        <div style="font-size:16px;font-weight:800;color:#111827;margin-bottom:4px;">🔔 Daily Competitor Alerts</div>
+        <div style="font-size:13px;color:#9ca3af;margin-bottom:16px;">Today, March 24, 2026 · 3 new items</div>
+
+        <div class="alert-banner">
+          <div style="font-size:24px;">⚡</div>
+          <div><div class="alert-title">ZoomInfo published 2 new blogs this morning</div><div class="alert-sub">Topics: "Intent Data in 2026" and "RevOps Alignment Guide" — both in your gap list</div></div>
+        </div>
+
+        <div class="alert-item">
+          <div class="ai-time">🔵 ZoomInfo · 6 hours ago</div>
+          <div class="ai-title">"Why Intent Data is the Foundation of Modern GTM Strategy"</div>
+          <div class="ai-body">ZoomInfo published a 1,400-word piece positioning intent data as the only signal sales teams need. This directly challenges Draup's signals narrative — recommend publishing a counter-piece within 48 hours.</div>
+          <div class="ai-actions">
+            <button class="ai-btn ai-btn-primary" onclick="alert('Opening brief for counter-blog...')">✦ Create Counter-Brief</button>
+            <button class="ai-btn ai-btn-sec">View Their Blog</button>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="ai-time">🟠 Gartner · Yesterday, 4:00 PM</div>
+          <div class="ai-title">"Magic Quadrant for Sales Intelligence Platforms 2026" — Published</div>
+          <div class="ai-body">Gartner's annual MQ is live. ZoomInfo and LinkedIn both in Leaders quadrant. High search volume opportunity — commentary pieces typically rank within 2 weeks. Gap Score: 72.</div>
+          <div class="ai-actions">
+            <button class="ai-btn ai-btn-primary" onclick="selectTopic(topics[3]); switchTab('topics',document.querySelectorAll('.navtab')[0]);">✦ View Brief</button>
+            <button class="ai-btn ai-btn-sec">View Report</button>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="ai-time">🔵 LinkedIn · 2 days ago</div>
+          <div class="ai-title">"The 2026 Skills-Based Hiring Playbook" — LinkedIn's most shared post this month</div>
+          <div class="ai-body">LinkedIn's skills-based hiring post got 2,400+ shares. This is now their #1 content topic. Draup has 0 posts on this theme. Estimated search volume: 6,800/mo. Urgency: High.</div>
+          <div class="ai-actions">
+            <button class="ai-btn ai-btn-primary" onclick="selectTopic(topics[1]); switchTab('topics',document.querySelectorAll('.navtab')[0]);">✦ View Brief</button>
+            <button class="ai-btn ai-btn-sec">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === 'quarterly') {
+    document.querySelector('.sidebar').style.display = 'none';
+    document.getElementById('rightPanel').innerHTML = `
+      <div style="max-width:800px;padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#111827;margin-bottom:4px;">📊 Q1 2026 Competitor Analysis</div>
+            <div style="font-size:13px;color:#9ca3af;">Jan – Mar 2026 · Auto-generated by Claude · 3 competitors tracked</div>
+          </div>
+          <button style="background:#1566C0;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">⬇ Download PDF</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+          ${[['LinkedIn','34 posts','🔵'],['ZoomInfo','28 posts','🟠'],['Gartner','19 posts','🟢']].map(([n,p,e])=>`
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:20px;margin-bottom:4px;">${e}</div>
+            <div style="font-weight:700;color:#111827;">${n}</div>
+            <div style="font-size:22px;font-weight:800;color:#1566C0;margin:4px 0;">${p}</div>
+            <div style="font-size:11px;color:#9ca3af;">this quarter</div>
+          </div>`).join('')}
+        </div>
+
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">TOP COMPETITOR THEMES THIS QUARTER</div>
+          ${[
+            ['AI in HR / Workforce Planning','LinkedIn, Gartner','14 posts total','#fee2e2','#991b1b'],
+            ['Skills-Based Hiring','LinkedIn','8 posts','#ffedd5','#9a3412'],
+            ['Intent Data & RevOps','ZoomInfo','7 posts','#fef9c3','#854d0e'],
+            ['Sales Intelligence MQ Coverage','ZoomInfo, Gartner','5 posts','#ede9fe','#5b21b6'],
+          ].map(([theme,who,count,bg,col])=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f3f4f6;">
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600;color:#111827;">${theme}</div>
+              <div style="font-size:11px;color:#9ca3af;">${who}</div>
+            </div>
+            <span style="font-size:11px;padding:3px 10px;border-radius:999px;background:${bg};color:${col};font-weight:600;">${count}</span>
+          </div>`).join('')}
+        </div>
+
+        <div style="background:#EBF3FC;border:1px solid #C7DCF5;border-radius:10px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#1566C0;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">✦ Claude's Q1 Summary for Draup</div>
+          <div style="font-size:13px;color:#374151;line-height:1.75;">Competitors published <strong>81 posts this quarter</strong>. Draup's biggest content gap remains AI-in-HR and skills intelligence — both high-search, high-engagement topics where Draup's signals data provides a unique and defensible narrative. ZoomInfo is aggressively owning the intent data narrative; recommend a direct counter-positioning piece in Q2. Conference season (HR Tech, Davos recap) drove 18 posts from competitors — Draup missed this cycle. Suggest setting up conference alerts for Q2 to react faster.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === 'conferences') {
+    document.querySelector('.sidebar').style.display = 'none';
+    document.getElementById('rightPanel').innerHTML = `
+      <div style="max-width:760px;padding:20px;">
+        <div style="font-size:16px;font-weight:800;color:#111827;margin-bottom:4px;">🎤 Conference Intelligence</div>
+        <div style="font-size:13px;color:#9ca3af;margin-bottom:16px;">Upcoming events your competitors are attending — and content opportunities they create</div>
+
+        ${[
+          {name:'HR Technology Conference',date:'Apr 14–17, 2026 · Las Vegas',who:['LinkedIn ✓','Gartner ✓'],draup:'Not attending',opp:'Post-event recap + "what it means for signals" angle. High traffic window.', urgency:'High', bg:'#fee2e2',col:'#991b1b'},
+          {name:'SaaStr Annual 2026',date:'May 13–15, 2026 · San Francisco',who:['ZoomInfo ✓ (Sponsor)'],draup:'Not attending',opp:'ZoomInfo will dominate GTM content from this event. Counter with a signals-led sales intelligence piece pre-conference.', urgency:'Medium', bg:'#ffedd5',col:'#9a3412'},
+          {name:'Gartner Data & Analytics Summit',date:'Mar 31–Apr 2, 2026 · Orlando',who:['Gartner (host)','ZoomInfo ✓'],draup:'Not attending',opp:'Gartner will publish heavily from this. Opportunity to write a "practitioner response" piece timed to the event.', urgency:'High', bg:'#fee2e2',col:'#991b1b'},
+          {name:'LinkedIn Talent Connect',date:'Jun 2026 · TBC',who:['LinkedIn (host)'],draup:'Not confirmed',opp:'LinkedIn will own talent narrative here. Draup should publish a signals-based talent intelligence piece the same week.', urgency:'Low', bg:'#f0fdf4',col:'#166534'},
+        ].map(c=>`
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#111827;">${c.name}</div>
+              <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${c.date}</div>
+            </div>
+            <span style="font-size:11px;padding:3px 10px;border-radius:999px;background:${c.bg};color:${c.col};font-weight:600;">Urgency: ${c.urgency}</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            ${c.who.map(w=>`<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:600;">${w}</span>`).join('')}
+            <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#374151;font-weight:600;">Draup: ${c.draup}</span>
+          </div>
+          <div style="font-size:12px;color:#4b5563;line-height:1.6;margin-bottom:10px;">💡 <strong>Content opportunity:</strong> ${c.opp}</div>
+          <button style="background:#EBF3FC;color:#1566C0;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">✦ Create Brief</button>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+}
+
+// INIT
+renderTopics(topics);
+</script>
+</body>
+</html>
